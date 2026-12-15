@@ -1,5 +1,6 @@
 import './style.css';
 import { FFmpeg } from '@ffmpeg/ffmpeg';
+import { toBlobURL } from '@ffmpeg/util';
 
 const $ = (id) => document.getElementById(id);
 const input = $('videoInput');
@@ -95,7 +96,9 @@ async function loadFfmpeg() {
     const assetBase = new URL(import.meta.env.BASE_URL, window.location.href);
     const coreURL = new URL('ffmpeg/ffmpeg-core.js', assetBase).href;
     const wasmURL = new URL('ffmpeg/ffmpeg-core.wasm', assetBase).href;
-    await ffmpeg.load({ coreURL, wasmURL });
+    const coreBlobURL = await toBlobURL(coreURL, 'text/javascript');
+    const wasmBlobURL = await toBlobURL(wasmURL, 'application/wasm');
+    await ffmpeg.load({ coreURL: coreBlobURL, wasmURL: wasmBlobURL });
     setStatus('Konverter siap', 'FFmpeg berhasil dimuat.', 32);
     return ffmpeg;
   })().catch(error => { ffmpegPromise = null; throw error; });
