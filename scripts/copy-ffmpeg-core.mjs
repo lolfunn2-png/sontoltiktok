@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const sourceDir = resolve(root, 'node_modules/@ffmpeg/core/dist/umd');
+const sourceDir = resolve(root, 'node_modules/@ffmpeg/core/dist/esm');
 const targetDir = resolve(root, 'public/ffmpeg');
 
 await mkdir(targetDir, { recursive: true });
