@@ -42,6 +42,15 @@ function triggerDownload() {
   link.remove();
   return true;
 }
+function readSelectedFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(new Uint8Array(reader.result));
+    reader.onerror = () => reject(reader.error || new Error('Browser tidak dapat membaca file yang dipilih. Pilih ulang video dari penyimpanan lokal.'));
+    reader.onabort = () => reject(new Error('Pembacaan file dibatalkan. Pilih ulang video lalu coba lagi.'));
+    reader.readAsArrayBuffer(file);
+  });
+}
 function containsAscii(bytes, text) {
   const needle = new TextEncoder().encode(text);
   outer: for (let i = 0; i <= bytes.length - needle.length; i++) {
@@ -166,7 +175,7 @@ convertBtn.addEventListener('click', async () => {
   busy = true; convertBtn.disabled = true; resetResult();
   const inputPath = '/tmp/tiktok-quality-input.mp4'; const outputPath = '/tmp/tiktok-quality-output.mp4';
   try {
-    const originalBytes = new Uint8Array(await selectedFile.arrayBuffer());
+    const originalBytes = await readSelectedFile(selectedFile);
     const hevc = isHevc(originalBytes);
     let workingBytes = originalBytes;
     let converted = false;
