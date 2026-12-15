@@ -31,6 +31,17 @@ function setStatus(title, detail = '', value = null) {
 function resetResult() {
   result.classList.add('hidden'); if (outputUrl) URL.revokeObjectURL(outputUrl); outputUrl = null;
 }
+function triggerDownload() {
+  if (!outputUrl || !selectedFile) return false;
+  const link = document.createElement('a');
+  link.href = outputUrl;
+  link.download = `${selectedFile.name.replace(/\\.(mp4|m4v|mov)$/i, '')}-tiktok-quality.mp4`;
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  return true;
+}
 function containsAscii(bytes, text) {
   const needle = new TextEncoder().encode(text);
   outer: for (let i = 0; i <= bytes.length - needle.length; i++) {
@@ -41,6 +52,16 @@ function containsAscii(bytes, text) {
 }
 function isHevc(bytes) { return containsAscii(bytes, 'hvc1') || containsAscii(bytes, 'hev1'); }
 function isMovFile(file) { return /\.mov$/i.test(file.name); }
+downloadBtn.addEventListener('click', (event) => {
+  if (!outputUrl) {
+    event.preventDefault();
+    setStatus('File hasil belum tersedia', 'Jalankan proses terlebih dahulu.', 0);
+    return;
+  }
+  event.preventDefault();
+  triggerDownload();
+});
+
 input.addEventListener('change', () => {
   selectedFile = input.files?.[0] ?? null; resetResult();
   if (!selectedFile) { fileInfo.classList.add('hidden'); convertBtn.disabled = true; return; }
@@ -174,6 +195,8 @@ convertBtn.addEventListener('click', async () => {
     const stats = JSON.parse(json);
     $('resultInfo').textContent = `${formatBytes(blob.size)} · ${stats.original_frames.toLocaleString('id-ID')} frame asli → ${stats.declared_frames.toLocaleString('id-ID')} frame terdeklarasi (${stats.multiplier}×)` + (converted ? ' · HEVC dikonversi ke H.264 (re-encode)' : normalizedMov ? ' · MOV → MP4 (video tanpa re-encode)' : ' · H.264 asli');
     result.classList.remove('hidden');
+    // Coba unduh otomatis; tombol Simpan MP4 tetap tersedia jika browser memblokir unduhan otomatis.
+    setTimeout(() => triggerDownload(), 300);
     setStatus('Transformasi selesai', converted ? 'Simpan hasilnya lalu upload manual ke TikTok. HEVC di-encode ulang ke H.264.' : normalizedMov ? 'Simpan hasilnya lalu unggah manual ke TikTok. Video H.264 tidak di-encode ulang.' : 'Simpan file lalu unggah secara manual lewat aplikasi TikTok.', 100);
   } catch (error) {
     console.error(error);
